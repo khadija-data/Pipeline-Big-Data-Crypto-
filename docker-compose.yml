@@ -1,0 +1,41 @@
+services:
+
+  minio:
+    image: minio/minio
+    container_name: minio
+
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+
+    command: server /data --console-address ":9001"
+
+    volumes:
+      - minio_data:/data
+
+  airflow:
+    image: apache/airflow:2.10.0
+
+    container_name: airflow
+
+    ports:
+      - "8080:8080"
+
+    environment:
+    
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+
+    command: standalone
+
+volumes:
+  minio_data:
+
